@@ -94,6 +94,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         router.receive(urls.filter(\.isFileURL))
     }
 
+    /// Archive Utility can't tell a file browser other than the Finder what it unpacked: it only sends a reopen.
+    /// Then the item it just unpacked is looked up and revealed like any other reveal; with nothing found, the
+    /// app comes to the front as for a plain reopen.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard ArchiveUtilityReveal.isFromArchiveUtility() else { return true }
+        let router = router
+        let since = Date().addingTimeInterval(-ExtractedItemFinder.recentWindow)
+        let folders = ArchiveUtilityReveal.likelyFolders()
+        Task {
+            let items = await ExtractedItemFinder.find(in: folders, since: since)
+            if items.isEmpty {
+                router.bringAppToFront()
+            } else {
+                router.receive(items)
+            }
+        }
+        return false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         router.launchFinished()
         // A shortcut that's taken stays stored but inactive; Settings shows the problem when it's recorded again.

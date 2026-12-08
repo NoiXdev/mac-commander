@@ -18,7 +18,7 @@ public struct SpotlightTagFinder: TaggedFileFinding {
 
 /// One gathering pass of an `NSMetadataQuery` (it needs the main run loop), returning the result paths.
 @MainActor
-private final class SpotlightSearchOnce {
+final class SpotlightSearchOnce {
     private var query: NSMetadataQuery?
     private var observer: (any NSObjectProtocol)?
     private var continuation: CheckedContinuation<[URL], Never>?

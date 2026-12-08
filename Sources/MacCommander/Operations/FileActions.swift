@@ -254,6 +254,7 @@ enum FileActions {
     /// Opens `archive` with Archive Utility, which unpacks it next to itself (or shows its own error).
     static func openWithArchiveUtility(_ archive: URL) {
         let app = URL(fileURLWithPath: "/System/Library/CoreServices/Applications/Archive Utility.app")
+        ArchiveUtilityReveal.noteHandOff(archive)
         Task { @MainActor in
             if let error = await PathQueries.open([archive], withApplicationAt: app) { NSAlert(error: error).runModal() }
         }
