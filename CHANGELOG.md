@@ -1,3 +1,9 @@
+## [0.2.1](https://github.com/NoiXdev/mac-commander/compare/v0.2.0...v0.2.1) (2026-12-08)
+
+### Bug Fixes
+
+* reveal what Archive Utility unpacked when MacCommander is the file browser ([4831258](https://github.com/NoiXdev/mac-commander/commit/4831258cfbb4d02edcbe608414b77b3d0a5bddc8))
+
 ## [0.2.0](https://github.com/NoiXdev/mac-commander/compare/v0.1.1...v0.2.0) (2026-11-24)
 
 ### Features
