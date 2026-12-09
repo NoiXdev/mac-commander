@@ -1,3 +1,9 @@
+## [0.3.0](https://github.com/NoiXdev/mac-commander/compare/v0.2.1...v0.3.0) (2026-12-09)
+
+### Features
+
+* offer chosen apps in the Open With menu for folders ([d1c52ed](https://github.com/NoiXdev/mac-commander/commit/d1c52eda8daebd702531559df237217e2b0b035c))
+
 ## [0.2.1](https://github.com/NoiXdev/mac-commander/compare/v0.2.0...v0.2.1) (2026-12-08)
 
 ### Bug Fixes
