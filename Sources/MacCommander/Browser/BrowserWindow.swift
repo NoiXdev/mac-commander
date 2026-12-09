@@ -173,6 +173,7 @@ struct BrowserWindow: View {
             let model = BrowserModel(start: start, settings: settings, opener: opener, operations: operations)
             model.newFileName = { [preferences] in preferences.preferences.effectiveNewFileName }
             model.openWithRules = { [preferences] in preferences.preferences.openWithRules }
+            model.folderApps = { [preferences] in preferences.preferences.folderApps }
             // A pure lookup (no file-system access): a vanished folder on a saved share shows Disconnected.
             model.shareResolver = { [weak shareManager] url in
                 guard let shareManager, let hit = shareManager.mountPoint(containing: url) else { return nil }

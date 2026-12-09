@@ -627,6 +627,9 @@ public final class BrowserModel {
     /// The Open With rules (the app wires it to the preferences).
     @ObservationIgnored public var openWithRules: @MainActor () -> OpenWithRules = { OpenWithRules() }
 
+    /// The apps offered first in the Open With menu for folders (the app wires it to the preferences).
+    @ObservationIgnored public var folderApps: @MainActor () -> [OpenWithRule] = { [] }
+
     /// Hands each URL to `opener`, in order, for files opened outside the panes' own navigation (for
     /// example archive entries extracted by the UI).
     public func openExternally(_ urls: [URL]) {

@@ -50,6 +50,10 @@
 "settings.openWith.extensionPlaceholder" = "php";
 "settings.openWith.chooseApp" = "Choisir une app…";
 "settings.openWith.panelPrompt" = "Choisir";
+"settings.openWith.folders.header" = "Dossiers";
+"settings.openWith.folders.footer" = "Ces apps apparaissent en premier dans le menu Ouvrir avec pour les dossiers. Un double-clic ouvre toujours le dossier dans MacCommander.";
+"settings.openWith.folders.add" = "Ajouter une app…";
+"settings.openWith.folders.notInstalled.help" = "L’app n’est pas installée, le menu Ouvrir avec ne la propose donc pas.";
 
 /* Settings > Terminal */
 "settings.terminal.app" = "App de terminal :";

@@ -50,6 +50,10 @@
 "settings.openWith.extensionPlaceholder" = "php";
 "settings.openWith.chooseApp" = "App auswählen …";
 "settings.openWith.panelPrompt" = "Auswählen";
+"settings.openWith.folders.header" = "Ordner";
+"settings.openWith.folders.footer" = "Diese Apps stehen im Menü „Öffnen mit“ für Ordner ganz oben. Ein Doppelklick öffnet einen Ordner weiterhin in MacCommander.";
+"settings.openWith.folders.add" = "App hinzufügen …";
+"settings.openWith.folders.notInstalled.help" = "Die App ist nicht installiert, daher fehlt sie im Menü „Öffnen mit“.";
 
 /* Settings > Terminal */
 "settings.terminal.app" = "Terminal-App:";

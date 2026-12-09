@@ -6,8 +6,9 @@ import MacCommanderCore
 enum OpenWithMenu {
     /// The submenu shows "Loading…" until the applications are known: content types, Launch Services and
     /// app icons are looked up off the main actor, since the files may be on a network volume. `rules` (read
-    /// on the main actor by the caller) decide the "(default)" item; see `MenuDefault`.
-    static func make(for urls: [URL], rules: OpenWithRules) -> NSMenuItem {
+    /// on the main actor by the caller) decide the "(default)" item; see `MenuDefault`. `folderApps` come
+    /// first when every item is a folder (`FolderApps`).
+    static func make(for urls: [URL], rules: OpenWithRules, folderApps: [OpenWithRule] = []) -> NSMenuItem {
         let item = NSMenuItem(title: L10n.string("operation.openWith.title", "Open With"), action: nil, keyEquivalent: "")
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -16,7 +17,7 @@ enum OpenWithMenu {
         menu.addItem(loading)
         item.submenu = menu
         Task { @MainActor in
-            let choices = await applications(for: urls, rules: rules)
+            let choices = await applications(for: urls, rules: rules, folderApps: folderApps)
             fill(menu, with: choices, urls: urls)
         }
         return item
@@ -32,6 +33,8 @@ enum OpenWithMenu {
     }
 
     private struct Choices: Sendable {
+        /// The apps chosen for folders in Settings, in their order; only when every item is a folder.
+        var folderApps: [App] = []
         /// The rule app when the Open With rules give all items one app; else the first item's default app,
         /// when it opens all items.
         var defaultApp: App?
@@ -42,6 +45,12 @@ enum OpenWithMenu {
     private static func fill(_ menu: NSMenu, with choices: Choices?, urls: [URL]) {
         menu.removeAllItems()
         if let choices {
+            for app in choices.folderApps {
+                menu.addItem(appItem(app, title: app.name, urls: urls))
+            }
+            if !choices.folderApps.isEmpty, choices.defaultApp != nil || !choices.others.isEmpty {
+                menu.addItem(.separator())
+            }
             if let app = choices.defaultApp {
                 menu.addItem(appItem(app, title: L10n.format("operation.openWith.defaultApp", "%@ (default)", app.name), urls: urls))
                 if !choices.others.isEmpty { menu.addItem(.separator()) }
@@ -58,13 +67,17 @@ enum OpenWithMenu {
     /// The apps that open all items are queried once per content type, not per item: a huge selection of a
     /// few types stays cheap. nil with too many types: the menu then offers only "Other…".
     /// On the blocking-I/O queue (`PathQueries.run`), not the cooperative pool.
-    private static func applications(for urls: [URL], rules: OpenWithRules) async -> Choices? {
-        await PathQueries.run { applicationsNow(for: urls, rules: rules) }
+    private static func applications(
+        for urls: [URL], rules: OpenWithRules, folderApps: [OpenWithRule]
+    ) async -> Choices? {
+        await PathQueries.run { applicationsNow(for: urls, rules: rules, folderApps: folderApps) }
     }
 
     /// The rules' default (`menuDefault`) is resolved per item; the samples serve only the apps that open all
     /// items. With no rule app involved (`.system`) the first item's default app is offered as before.
-    nonisolated private static func applicationsNow(for urls: [URL], rules: OpenWithRules) -> Choices? {
+    nonisolated private static func applicationsNow(
+        for urls: [URL], rules: OpenWithRules, folderApps: [OpenWithRule]
+    ) -> Choices? {
         guard let samples = samples(of: urls) else { return nil }
         let workspace = NSWorkspace.shared
         // With several items, only apps that open all of them.
@@ -90,9 +103,16 @@ enum OpenWithMenu {
             break
         }
         var choices = Choices()
+        let folderAppURLs = FolderApps.applications(folderApps, for: urls, locator: WorkspaceApplicationLocator())
+        choices.folderApps = folderAppURLs.map { app($0) }
+        // A folder app is listed once, at the top, so it is neither the default nor among the others.
+        if let shown = defaultApp, folderAppURLs.contains(where: { $0.standardizedFileURL.path == shown.standardizedFileURL.path }) {
+            defaultApp = nil
+        }
         choices.defaultApp = defaultApp.map { app($0) }
-        // One entry per app (by standardized path), never the default app again.
-        var seen = Set(defaultApp.map { [$0.standardizedFileURL.path] } ?? [])
+        // One entry per app (by standardized path), never the default app or a folder app again.
+        var seen = Set((defaultApp.map { [$0] } ?? []).map { $0.standardizedFileURL.path })
+        seen.formUnion(folderAppURLs.map { $0.standardizedFileURL.path })
         choices.others = candidates
             .filter { seen.insert($0.standardizedFileURL.path).inserted }
             .map { app($0) }
